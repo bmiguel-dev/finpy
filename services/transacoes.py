@@ -28,7 +28,7 @@ class ServiceTransacoes:
         transacao = self.repositorio.procurar_pelo_id(id_=id_transacao,usuario_id=usuario_id)
         if not transacao:
             raise TransacaoNaoEncontrada("Transação não encontrada")
-        self.repositorio.remover_transacao(id=id_transacao,usuario_id=usuario_id)
+        self.repositorio.remover_transacao(id_=id_transacao,usuario_id=usuario_id)
         self.repositorio.conn.commit()
         return 
 

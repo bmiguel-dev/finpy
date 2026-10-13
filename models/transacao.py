@@ -91,7 +91,7 @@ class ResponseTransacoes (BaseModel):
     valor: float
     categoria_id: int
     descricao: str
-    data: str
+    data: date
 
     model_config = {"from_attributes": True}
 
@@ -99,7 +99,7 @@ class CriarTransacoes (BaseModel):
     valor: float
     categoria_id: int
     descricao: str
-    data: str
+    data: date
     
     model_config = {
         "str_strip_whitespace": True}
@@ -117,13 +117,9 @@ class CriarTransacoes (BaseModel):
         return ct
     
     @field_validator("data")
-    def data_validada (cls,dt:str):
+    def data_validada (cls,dt:date ):
         hoje = datetime.now().date() 
-        try:
-            dt_obj = datetime.strptime(dt, "%Y-%m-%d").date() 
-        except:
-            raise ValueError("Coloque a data no formato correto (YYYY-MM-DD)")
-        if dt_obj > hoje:
+        if dt > hoje:
             raise ValueError("A data não pode ser futura.")
         return dt
         
@@ -141,7 +137,7 @@ class CorrigirTransacoes (BaseModel):
     valor: float | None = None
     categoria_id: int | None = None
     descricao: str | None = None 
-    data: str | None = None
+    data: date | None = None
 
     model_config = {
         "str_strip_whitespace": True
@@ -164,53 +160,39 @@ class CorrigirTransacoes (BaseModel):
         return ct
     
     @field_validator("data")
-    def data_validada (cls,dt:str | None):
+    def data_validada (cls,dt:date | None):
         if dt is None:
             return dt
         hoje = datetime.now().date() 
-        try:
-            dt_obj = datetime.strptime(dt, "%Y-%m-%d").date() 
-        except:
-            raise ValueError("Coloque a data no formato correto (YYYY-MM-DD)")
-        if dt_obj > hoje:
+        if dt > hoje:
             raise ValueError("A data não pode ser futura.")
         return dt
         
     
 
 class FiltrarTransacoes (BaseModel):
-    d_inicio : str | None  = Field(None, title = "Data Inicio", description= " data que irá ser o ponto de partida pro filtro")
-    d_fim : str | None = Field(None, title = "Data Fim", description= " data que irá ser o ponto de partida pro filtro")
+    d_inicio : date | None  = Field(None, title = "Data Inicio", description= " data que irá ser o ponto de partida pro filtro")
+    d_fim : date | None = Field(None, title = "Data Fim", description= " data que irá ser o ponto de partida pro filtro")
 
     model_config = {
         "str_strip_whitespace": True
         }
     
     @field_validator("d_inicio")
-    def data_i_validada (cls,dt:str | None ):
+    def data_i_validada (cls,dt:date | None):
         if dt is None:
             return dt
-        print("debug: field validator")
         hoje = datetime.now().date() 
-        try:
-            dt_obj = datetime.strptime(dt, "%Y-%m-%d").date() 
-        except:
-            raise ValueError("Coloque a data no formato correto (YYYY-MM-DD)")
-        if dt_obj > hoje:
+        if dt > hoje:
             raise ValueError("A data não pode ser futura.")
         return dt
     
     @field_validator("d_fim")
-    def data_f_validada (cls,dt:str | None ):
-        if dt is None: 
+    def data_f_validada (cls,dt:date | None):
+        if dt is None:
             return dt
-        print("debug: field validator")
         hoje = datetime.now().date() 
-        try:
-            dt_obj = datetime.strptime(dt, "%Y-%m-%d").date() 
-        except:
-            raise ValueError("Coloque a data no formato correto (YYYY-MM-DD)")
-        if dt_obj > hoje:
+        if dt > hoje:
             raise ValueError("A data não pode ser futura.")
         return dt
 

@@ -2,29 +2,32 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
 import psycopg2
-from psycopg2.extensions import connection
 from psycopg2.extras import RealDictConnection
 from typing import Generator
 from database.database import DataBase
 import os
 from dotenv import load_dotenv
+import datetime
 
 load_dotenv()
-DATABASE_URL = os.getenv("DATABASE_URL_TESTE")
+DATABASE_URL_TESTE = os.getenv("DATABASE_URL_TESTE")
 
 @pytest.fixture(scope="function")
 def bd_teste () -> Generator[RealDictConnection, None, None]:
 
-    db = DataBase(link=DATABASE_URL)
+    db = DataBase(link=DATABASE_URL_TESTE)
     db.initiate_table()
     
     
-    conn = psycopg2.connect(DATABASE_URL, connection_factory=RealDictConnection)
+    conn = psycopg2.connect(DATABASE_URL_TESTE, connection_factory=RealDictConnection)
     
     try:
         yield conn
     finally:
         conn.rollback()
+        with conn.cursor() as cursor:
+            cursor.execute("TRUNCATE usuarios, transacoes RESTART IDENTITY CASCADE")
+        conn.commit()
         conn.close()
 
 #CLIENT (tem que retornar o yield com Test Client e overrider )

@@ -13,7 +13,7 @@ class RepositorioUsuarios:
         dados = entrada_dado.model_dump()
         dados['senha'] = senha_hash
         cursor.execute('''INSERT INTO usuarios(nome, email, senha) VALUES (%(nome)s, %(email)s, %(senha)s) RETURNING id''', dados )
-        id_novo = cursor.fetchone()[0]
+        id_novo = cursor.fetchone()['id']
         return id_novo
     
     def procurar_usuario_pelo_email (self, dados : UsuarioCadastro | UsuarioLogin ) -> dict[str,Any]:
@@ -38,12 +38,12 @@ class RepositorioTransacoes:
         entrada_dado["user_id"] = usuario_atual
         cursor.execute('''INSERT INTO transacoes (user_id, categoria_id, valor, descricao, data)
                             VALUES (%(user_id)s, %(categoria_id)s,%(valor)s,%(descricao)s,%(data)s) RETURNING id''', entrada_dado)
-        id_novo = cursor.fetchone[0]
+        id_novo = cursor.fetchone()['id']
         return id_novo
                 
-    def remover_transacao (self, id:int ,  usuario_id : int):
+    def remover_transacao (self, id_:int ,  usuario_id : int):
         cursor = self.conn.cursor()
-        cursor.execute('''DELETE FROM transacoes WHERE id = %s AND user_id  = %s''', [id,usuario_id])
+        cursor.execute('''DELETE FROM transacoes WHERE id = %s AND user_id  = %s''', [id_,usuario_id])
     
     
     def procurar_transacao_filtrada (self,categorias:list[int], filtro : FiltrarTransacoes , usuario_id : int) -> list[dict[str,Any]]:

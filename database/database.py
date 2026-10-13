@@ -4,7 +4,9 @@ from psycopg2.extensions import connection
 import os
 from enums import Categoria
 from typing import Generator
+from dotenv import load_dotenv
 
+load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 class DataBase:
@@ -13,7 +15,7 @@ class DataBase:
             self.db_link = link
 
     def initiate_table (self):
-        with psycopg2.connect(self.db_link) as conn:
+        with psycopg2.connect(self.db_link, connection_factory=RealDictConnection) as conn:
             self.cria_tabela_usuarios(conn=conn)
             self.cria_tabela_categorias(conn=conn)
             self.cria_tabela_transacoes(conn=conn)
@@ -70,4 +72,4 @@ class DataBase:
         cursor.execute('''CREATE INDEX IF NOT EXISTS idx_transacoes_user_id ON transacoes(user_id)''')
         conn.commit() 
 
-database = DataBase()
+database = DataBase(DATABASE_URL)
